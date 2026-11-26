@@ -1,0 +1,33 @@
+{
+  "alpha_at_endpoint_folds": 5,
+  "alpha_grid": [
+    1e-06,
+    9.999999999999999e-06,
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0,
+    100000.0,
+    1000000.0
+  ],
+  "dataset": "abell",
+  "dropped_non_finite": 0,
+  "dropped_qc_or_missing_label": 0,
+  "dropped_strata": [],
+  "embedding_dim": 1024,
+  "model": "nt",
+  "n_inner_folds": 5,
+  "n_outer_folds": 5,
+  "n_rows_used": 26119,
+  "pooling": "mean_local",
+  "ridge_solver": "cholesky",
+  "rows_in_dropped_strata": 0,
+  "strata_total": 1,
+  "strata_with_results": 1,
+  "stratification_by_cell_type": false
+}

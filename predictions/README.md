@@ -1,0 +1,67 @@
+# Baseline predictions
+
+Per-unit predictions of the five baseline models. Every file is **row-aligned with the matching task
+table** in [data/benchmark/](../data/benchmark/): same rows, same order.
+
+| file | rows | in this repo |
+|---|---|---|
+| `siraj_pairs.tsv.gz`, `abell_pairs.tsv.gz` | pair × cell type | yes (Abell ground truth: `scripts/rebuild_abell.py`) |
+| `abell_single_variant.tsv.gz`, `kircher_single_variant.tsv.gz` | variant (× cell type) | yes |
+| `siraj_single_variant.tsv.gz` | 1,111,996 variant × cell type | **external** (93 MB) |
+| `geuvadis_t4_gene_summary.tsv` | model × gene (300 genes) | yes |
+| `glm_probe_layers.tsv` | NT / Evo 2 probe layer per dataset | yes |
+
+**External files.** `siraj_single_variant.tsv.gz` and the T4 per-individual predictions are released
+with the versioned data archive (link added after the review period). Place `siraj_single_variant.tsv.gz`
+in this folder, or point `EPISTASIS_BENCH_PREDICTIONS` at a folder that contains every file.
+
+## Columns
+
+`<model>_<readout>` for model ∈ {`enformer`, `borzoi`, `alphagenome`, `nt`, `evo2`} and readout ∈
+{`zero_shot`, `linear_probe`}. Single-variant files hold the predicted alt − ref effect. Pair files hold
+the predicted interaction contrast I = S_AB − S_A − S_B + S_REF.
+
+**Zero-shot, track models (Enformer, Borzoi, AlphaGenome).**
+- Cell-type-matched accessibility (DNase/ATAC) and histone-modification tracks.
+- Pooled around the locus on the model's log scale (Enformer: central 3 bins, log(1+x); Borzoi:
+  central 33 bins, log(1+x); AlphaGenome: central 501 bp, or 2,001 bp for histone tracks, log2(1+x)).
+- The contrast is averaged within each modality, then the two modalities are weighted equally
+  ("modality-balanced").
+- Windows: Enformer 196,608 bp, Borzoi 524,288 bp, AlphaGenome 16,384 bp.
+- Track manifests: `paper/zero_shot/s2f_enformer_borzoi_alphagenome/resources/`.
+
+**`<model>_zero_shot_t3`** (pair files, track models only): the zero-shot **T3 detection score**.
+- It is the median predicted interaction over all cell-type-matched tracks of the model, as listed in
+  the track manifests. That is mostly TF ChIP-seq, plus histone, DNase/ATAC and, where available,
+  CAGE/RNA.
+- The pair's T3 score is then max |·| over its cell types.
+- `epistasis-bench baselines` uses it for zero-shot T3; the modality-balanced `<model>_zero_shot`
+  column is used for T2. This is how Table 1, Table A3 and Fig. E2 were computed.
+
+**Zero-shot, gLMs.** These are sequence likelihoods, so the same score is used for every cell type.
+- **NT** (Nucleotide Transformer v2 500M multi-species): masked 6-mer pseudo-log-likelihood in a
+  12,282-bp window, averaged over both strands. The single-variant score is the log-likelihood ratio
+  of ALT vs REF at the masked token.
+- **Evo 2** (7B): mean per-position log-likelihood over an 8,192 bp window, forward strand. Evo 2
+  contrasts are of order 1e-4, comparable to GPU-level numerical variation, so they reproduce only
+  approximately on other hardware.
+
+**Linear probe.**
+- Ridge regression on frozen embeddings of a 200 bp window, trained only on single-variant effects
+  (per dataset and per Siraj cell type), with 5-fold locus-grouped cross-validation. All values are
+  out of fold.
+- Pair predictions apply the same probe, unchanged, to the four haplotypes of each held-out pair.
+- NT/Evo 2 use one layer per dataset (`glm_probe_layers.tsv`), chosen by out-of-fold single-variant ρ;
+  T2/T3 never enter layer choice.
+- Track models use a fixed pre-head embedding (paper, Appendix C).
+
+**T4** (`geuvadis_t4_gene_summary.tsv`), one row per model and gene. Columns:
+- `rho_full`, `rho_add`: Spearman correlations of the full-haplotype and additive predictions with
+  observed expression across individuals;
+- `delta_rho` = `rho_full − rho_add`;
+- `n_individuals`: 421;
+- `corr_full_add`: within-gene Spearman correlation of the full and additive predictions;
+- `n_variants`, `n_unique_haplotypes`: variants and distinct haplotypes in the model's window;
+- `gene_symbol`.
+
+Definitions: [paper/personal_genomes/docs/SCALAR_DEFINITIONS.md](../paper/personal_genomes/docs/SCALAR_DEFINITIONS.md).

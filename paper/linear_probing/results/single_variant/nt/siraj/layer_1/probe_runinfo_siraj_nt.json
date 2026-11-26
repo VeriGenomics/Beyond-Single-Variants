@@ -1,0 +1,28 @@
+{
+  "alpha_at_endpoint_folds": 20,
+  "alpha_grid": [
+    1e-06,
+    9.999999999999999e-06,
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0,
+    100000.0,
+    1000000.0
+  ],
+  "dataset": "siraj",
+  "dropped_non_finite": 0,
+  "dropped_qc_or_missing_label": 0,
+  "embedding_dim": 1024,
+  "model": "nt",
+  "n_inner_folds": 5,
+  "n_outer_folds": 5,
+  "n_rows_used": 1120249,
+  "pooling": "mean_local",
+  "ridge_solver": "cholesky"
+}

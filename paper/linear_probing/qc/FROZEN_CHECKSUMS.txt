@@ -1,0 +1,30 @@
+# sha256 of the frozen labels, splits and probe code (protocol v1.0.3).
+# Verify from paper/linear_probing/:
+#   grep -v -e '^#' -e 'not shipped' qc/FROZEN_CHECKSUMS.txt | awk 'NF{print $1"  "$2}' | sha256sum -c
+
+# Labels and splits (byte-reproducible from scripts/build_labels_and_splits.py and the correction scripts).
+# Unversioned abell/kircher single-variant labels are the v1.0.0 inputs to the corrections.
+# The Abell files are not redistributed. scripts/rebuild_abell.py (repository root) rebuilds them from the
+# published files: the excluded-rows table byte-identically; the label files with identical values except
+# p-values (within 1 unit in the last place) and pair epsilon (within 1e-14).
+5778afb52a3d2d5887516d421576ce0cd26fe682d22b0271a5645a2f2f9965f9  labels/siraj_single_labels.tsv.gz  (not shipped: 79 MB; regenerate with scripts/build_labels_and_splits.py)
+eb5d0cf82374e628eed09a5848f192597f088c09fff8424d452c2f062f25754b  labels/abell_single_labels.tsv.gz  (not shipped: Abell et al. values; rebuilt by scripts/rebuild_abell.py)
+c14ff29d8724bf3ddbe897f3f6f20baab88656a91256d493f8d27507c1a5ba54  labels/abell_single_labels.v1.0.2.tsv.gz  (not shipped: Abell et al. values; rebuilt by scripts/rebuild_abell.py)
+42eb4f74c7123184525289807172bbd5cb0d81d67317515a57750dac30e79132  labels/kircher_single_labels.tsv.gz  lines=44648
+17f69018c6d8fd5da9c518d7ed05a88c06cfb42c92c084c5d704b72e76769c1c  labels/kircher_single_labels.v1.0.3.tsv.gz  lines=19934
+17f6cf6ba437ae795d0f110a6be74edf6efc1085a25e25c6ebcc696e9ec09f4b  labels/abell_pair_labels.tsv.gz  (not shipped: Abell et al. values; rebuilt by scripts/rebuild_abell.py)
+aa8abcc9940dbdcd7e9e18e9508cb0389d79bf3901712c2b5bb8cc7fcab2a5cd  splits/siraj_probe_folds.tsv  lines=304160
+269e6eb53198186d8fe083c8b1a933268331207cf7ebdc40e760cf7be0dffc20  splits/abell_probe_folds.tsv  lines=29566
+ca427dd6c6a0f8c2c5c3a123a90297805c4615c89e52710dbcad7540beb27b3b  splits/kircher_probe_folds.tsv  lines=19934
+af2df3725ab74db340da92c4e7c1848a6408aa26c9c2a3b79f84c43af5d4b721  qc/abell_v1.0.2_excluded_rows.tsv  (not shipped: Abell et al. values; rebuilt by scripts/rebuild_abell.py)
+
+# Probe code and protocol.
+e99b98256ce14597110249474efcfcdb170cc1e9df4257864082adf72f047782  PROBING_PROTOCOL.yaml  lines=432
+b31f89afedb2884e5c73b125f528fb50a849364b1d6aeef8cf7d35d042b13511  scripts/run_linear_probe.py  lines=539
+557cf584c9ea440e343215db9e8b089aa46ff8b8636db2847e53f32aa94fa1b6  scripts/validate_embedding_format.py  lines=245
+3e66bb3212d4930eb47971d612bbb942e3d2b4a063fdaeec64bf4bb1855cf801  scripts/lib/group_folds.py  lines=143
+34159760177bec13ec70dc6acb0a5ac87e6014fe858b8ce3ff6485c2f6f11202  scripts/lib/io_utils.py  lines=108
+595b5c992908d19fcb02cddc89ff8861c36248ee041bcfd9bdffbeaa505383d7  scripts/lib/path_safety.py  lines=95
+b354721a7d9938f5e1a1bf21628b30bfdde7a788d267995622a0a7ce334ef0db  scripts/build_corrected_abell_labels.py  lines=180
+90b0c9b975a664d8b8870651edb16e030ff9f18369590930c7542f4c89b1ab93  scripts/build_labels_and_splits.py  lines=626
+3880fe4142fc54c862f0c263e78fee7dc16f0d8a4ef6e8d2b468f68e5cd574e7  qc/label_corrections/build_corrected_kircher_labels.py  lines=136

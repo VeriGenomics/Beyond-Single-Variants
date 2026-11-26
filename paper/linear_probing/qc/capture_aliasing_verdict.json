@@ -1,0 +1,91 @@
+{
+  "decision_rule_source": "qc/pre_clone_fix_extraction_inventory.json (written before results)",
+  "models": {
+    "evo2": {
+      "action": "no re-extraction: cloning changes nothing",
+      "cleared": true,
+      "duplicates_after_clone": "none -- all six layers are distinct",
+      "duplicates_before_clone": "none",
+      "excluded_layers": [],
+      "layers": {
+        "blocks.10": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "blocks.16": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "blocks.24": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "blocks.31": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "blocks.4": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "norm": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        }
+      },
+      "layers_changed_by_clone": [],
+      "layers_with_nonfinite_output": [],
+      "manual_rmsnorm_lines": [],
+      "te_runtime_dtypes": {
+        "input": "torch.bfloat16",
+        "module": "blocks.0.projections",
+        "output": "torch.bfloat16",
+        "weight": "torch.bfloat16"
+      },
+      "te_stored_weight_dtypes": "['torch.bfloat16']",
+      "verdict_type": "ALIASING"
+    },
+    "nt": {
+      "action": "no re-extraction: cloning changes nothing",
+      "cleared": true,
+      "duplicates_after_clone": "none -- all six layers are distinct",
+      "duplicates_before_clone": "none",
+      "excluded_layers": [],
+      "layers": {
+        "emb_layer_norm_after": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "layer_1": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "layer_15": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "layer_22": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "layer_28": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        },
+        "layer_7": {
+          "identical": true,
+          "max_abs_diff": "0.000000e+00"
+        }
+      },
+      "layers_changed_by_clone": [],
+      "layers_with_nonfinite_output": [],
+      "manual_rmsnorm_lines": [],
+      "te_runtime_dtypes": null,
+      "te_stored_weight_dtypes": null,
+      "verdict_type": "ALIASING"
+    }
+  },
+  "models_pending_diagnosis": [],
+  "recorded_utc": "2026-09-15T18:32:11Z",
+  "summary": "all recorded models cleared"
+}

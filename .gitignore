@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+logs/
+*.out
+*.err
+.DS_Store
+# large external release files (see predictions/README.md)
+predictions/siraj_single_variant.tsv.gz
+# Abell et al. (2022) values are not redistributed; rebuild with scripts/rebuild_abell.py
+data/abell_source/
+data/benchmark/abell_single_variant.tsv.gz
+data/benchmark/abell_pairs.tsv.gz
+data/harmonized/abell_pair_level_table.hg38.tsv.gz
+paper/linear_probing/labels/abell_single_labels.tsv.gz
+paper/linear_probing/labels/abell_single_labels.v1.0.2.tsv.gz
+paper/linear_probing/labels/abell_pair_labels.tsv.gz
+paper/linear_probing/qc/abell_v1.0.2_excluded_rows.tsv

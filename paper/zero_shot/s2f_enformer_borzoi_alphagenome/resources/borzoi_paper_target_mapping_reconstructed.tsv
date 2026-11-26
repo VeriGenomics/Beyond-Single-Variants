@@ -1,0 +1,15 @@
+element	dnase_pattern	h3k_pattern	rna_pattern	local_dnase_targets	local_h3k_targets	local_rna_targets	notes
+F9	DNASE:K562$	CHIP:H3K4me3:K562$	RNA:K562$|RNA:K562 cytosolic fraction$|RNA:K562 treated with 1% DMSO.*|RNA:K562 membrane fraction$	4	4	36	Borzoi exception: K562 instead of original HepG2.
+LDLR	DNASE:adrenal gland.*	CHIP:H3K4me3:adrenal gland.*	RNA:adrenal gland.*|RNA:adrenal_gland.*	11	6	28	Borzoi exception: adrenal gland instead of original HepG2.
+SORT1	DNASE:HepG2$	CHIP:H3K9ac:HepG2$|CHIP:H3K4me1:HepG2$	RNA:HepG2$	3	2	13	Original Enformer/Kircher mapping retained.
+GP1BA	DNASE:K562$	CHIP:H3K4me3:K562$	RNA:K562$|RNA:K562 cytosolic fraction$|RNA:K562 treated with 1% DMSO.*|RNA:K562 membrane fraction$	4	4	36	Original Enformer/Kircher mapping retained; target gene is GP1BB.
+HBB	DNASE:K562$	CHIP:H3K4me3:K562$	RNA:K562$|RNA:K562 cytosolic fraction$|RNA:K562 treated with 1% DMSO.*|RNA:K562 membrane fraction$	4	4	36	Original Enformer/Kircher mapping retained.
+HBG1	DNASE:K562$	CHIP:H3K4me3:K562$	RNA:K562$|RNA:K562 cytosolic fraction$|RNA:K562 treated with 1% DMSO.*|RNA:K562 membrane fraction$	4	4	36	Original Enformer/Kircher mapping retained.
+PKLR	DNASE:K562$	CHIP:H3K4me3:K562$	RNA:K562$|RNA:K562 cytosolic fraction$|RNA:K562 treated with 1% DMSO.*|RNA:K562 membrane fraction$	4	4	36	Original Enformer/Kircher mapping retained.
+HNF4A	DNASE:HEK293T$	CHIP:H3K4me3:HEK293$	RNA:adrenal gland.*|RNA:adrenal_gland.*	1	1	28	Borzoi exception for RNA only: adrenal gland RNA-seq instead of original HEK293T RNA-seq.
+MSMB	DNASE:HEK293T$	CHIP:H3K4me3:HEK293$	RNA:adrenal gland.*|RNA:adrenal_gland.*	1	1	28	Borzoi exception for RNA only: adrenal gland RNA-seq instead of original HEK293T RNA-seq.
+TERT	DNASE:HEK293T$	CHIP:H3K4me3:HEK293$	RNA:adrenal gland.*|RNA:adrenal_gland.*	1	1	28	Borzoi exception for RNA only: adrenal gland RNA-seq instead of original HEK293T RNA-seq.
+MYCrs6983267	DNASE:HEK293T$	CHIP:H3K4me1:HEK293$	RNA:adrenal gland.*|RNA:adrenal_gland.*	1	1	28	Borzoi exception for RNA only: adrenal gland RNA-seq instead of original HEK293T RNA-seq.
+ZFAND3	DNASE:.*pancreas.*	CHIP:H3K4me1.*pancreas.*|CHIP:H3K27ac.*pancreas.*	RNA:.*pancreas.*	6	14	29	Original Enformer/Kircher mapping retained.
+IRF6	DNASE:.*keratinocyte.*	CHIP:H3K4me1.*keratinocyte.*|CHIP:H3K27ac.*keratinocyte.*	RNA:.*keratinocyte.*	4	5	15	Original Enformer/Kircher mapping retained.
+IRF4	DNASE:.*SK-MEL.*|DNASE:melanocyte of skin.*|DNASE:foreskin melanocyte.*	CHIP:H3K4me1.*SK-MEL.*|CHIP:H3K4me1.*melanocyte of skin.*|CHIP:H3K4me1.*foreskin melanocyte.*	RNA:.*SK-MEL.*|RNA:melanocyte of skin.*|RNA:foreskin melanocyte.*	4	3	14	Original Enformer/Kircher mapping retained.

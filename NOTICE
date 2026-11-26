@@ -1,0 +1,21 @@
+This repository includes third-party material, redistributed unmodified under its original licence:
+
+paper/zero_shot/s2f_enformer_borzoi_alphagenome/resources/enformer_targets_human.tsv
+    Byte-identical copy of manuscripts/cross2020/targets_human.txt from calico/basenji
+    (https://github.com/calico/basenji), licensed under the Apache License 2.0.
+    The output-track list of the Basenji2/Enformer human head.
+
+paper/zero_shot/s2f_enformer_borzoi_alphagenome/resources/borzoi_targets_human.txt
+    Byte-identical copy of examples/targets_human.txt from calico/borzoi
+    (https://github.com/calico/borzoi), licensed under the Apache License 2.0.
+    The output-track list of the Borzoi human head.
+
+The `file` column of both lists contains the upstream authors' original data paths. The code in this
+repository does not use that column.
+
+A copy of the Apache License 2.0 is available at https://www.apache.org/licenses/LICENSE-2.0.
+
+Data derived from published studies (Siraj et al. 2026, Abell et al. 2022, Kircher et al. 2019,
+GEUVADIS) keep the terms of their sources; see data/README.md ("Sources and licences").
+
+Model weights and code installed from source are not redistributed; see envs/README.md.

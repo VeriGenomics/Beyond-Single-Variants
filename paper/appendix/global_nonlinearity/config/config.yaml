@@ -1,0 +1,25 @@
+# Global reporter nonlinearity (Appendix E.7). Paths: `pt:` = $PREDICTION_TABLES, `code:` = repo paper/,
+# otherwise relative to $PROJECT_ROOT.
+seed: 20261108
+paths:
+  siraj_pair_table: siraj_pair_level_table.hg38.tsv
+  abell_pair_table: abell_pair_level_table.hg38.tsv
+  siraj_meta_windows: pt:siraj_replicates/inputs/siraj_zenodo/meta_windows.txt.gz
+  siraj_haplos_master: pt:siraj_replicates/inputs/siraj_zenodo/haplos_master_table.txt.gz
+  siraj_window_units: pt:siraj_replicates/results/units/window_units.tsv.gz
+  encode_manifest: code:appendix/siraj_replicates/encode_count_matrix_manifest.tsv
+  encode_counts_dir: pt:siraj_replicates/inputs/encode_oligo_counts
+  replicate_split_half: code:appendix/siraj_replicates/scripts/05_replicate_split_half.py
+  common_sets_dir: paper_outputs/tables/common_sets
+  probe_folds_siraj: code:linear_probing/splits/siraj_probe_folds.tsv
+  abell_supp_dir: abell_supplementary
+  t2_inputs: pt:global_nonlinearity/inputs/t2_inputs.tsv
+  table1: paper_outputs/tables/table1_siraj.tsv
+  figure_scripts: code:analysis/scripts
+grouping:
+  proximity_bp: 1000        # variants closer than this on one chromosome share a locus (constructs are <=200 bp)
+cv:
+  n_outer: 5
+  n_inner: 4
+replicate_halves:
+  n_split: 50

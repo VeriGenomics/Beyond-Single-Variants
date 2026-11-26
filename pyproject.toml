@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "epistasis-bench"
+version = "1.0.0"
+description = "Benchmark for regulatory epistasis (variant composition) in genomic sequence models"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.22", "pandas>=1.5", "scipy>=1.9", "scikit-learn>=1.1"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+epistasis-bench = "epistasis_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

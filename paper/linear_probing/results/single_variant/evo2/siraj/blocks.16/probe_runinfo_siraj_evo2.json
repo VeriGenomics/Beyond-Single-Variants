@@ -1,0 +1,33 @@
+{
+  "alpha_at_endpoint_folds": 0,
+  "alpha_grid": [
+    1e-06,
+    9.999999999999999e-06,
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0,
+    100000.0,
+    1000000.0
+  ],
+  "dataset": "siraj",
+  "dropped_non_finite": 0,
+  "dropped_qc_or_missing_label": 0,
+  "dropped_strata": [],
+  "embedding_dim": 4096,
+  "model": "evo2",
+  "n_inner_folds": 5,
+  "n_outer_folds": 5,
+  "n_rows_used": 1120369,
+  "pooling": "mean_local",
+  "ridge_solver": "cholesky",
+  "rows_in_dropped_strata": 0,
+  "strata_total": 5,
+  "strata_with_results": 5,
+  "stratification_by_cell_type": true
+}

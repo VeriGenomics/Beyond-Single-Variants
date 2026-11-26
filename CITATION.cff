@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite the accompanying paper and the original data sources (see data/README.md)."
+title: "Beyond Single Variants: A Benchmark for Regulatory Epistasis in Genomic Sequence Models"
+authors:
+  - name: "Anonymous authors"
+version: 1.0.0
+license: MIT

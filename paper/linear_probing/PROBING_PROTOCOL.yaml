@@ -1,0 +1,432 @@
+
+# ============================================================================================
+# PROBING_PROTOCOL.yaml
+# Canonical shared protocol for the five-model frozen-representation linear probing benchmark.
+#
+# All five models (NT, Evo2, AlphaGenome, Enformer, Borzoi) MUST use the labels, splits, feature
+# convention, probe, hyperparameter search and metrics defined here. The ONLY thing that may differ
+# between models is the frozen representation z(s).
+#
+# The two decisions left open when the labels, splits and probe were frozen are resolved in section 10.
+# ============================================================================================
+
+protocol_version: "1.0.3"
+protocol_date: "2026-09-10"
+authored_by: "benchmark authors"
+status: "FROZEN for labels, splits, probe. The two decisions left open at freeze are resolved (section 10)."
+
+# --------------------------------------------------------------------------------------------
+# 1. SCIENTIFIC QUESTIONS
+# --------------------------------------------------------------------------------------------
+questions:
+  zero_shot: >
+    Does the model's native prediction score (likelihood for the sequence LMs, track output for the
+    track models) directly predict experimental variant effects?
+  linear_probing: >
+    Does the frozen internal representation encode regulatory variant-effect information that is
+    linearly accessible via a ridge probe?
+  single_to_pair_transfer: >
+    If the probe is trained ONLY on single-variant effects, does it transfer to unseen pairwise
+    epistatic effects?
+
+# --------------------------------------------------------------------------------------------
+# 2. CANONICAL LABELS  (frozen; regenerate with scripts/build_labels_and_splits.py, seed 20260908)
+# --------------------------------------------------------------------------------------------
+labels:
+  schema:
+    required_columns:
+      [dataset, variant_id, chrom, pos, ref, alt, cell_type,
+       experimental_effect, experimental_se, qc_pass, group_id, fold]
+    variant_id: "chrom:pos:ref:alt, one-based, GRCh38/hg38"
+    qc_pass: >
+      A COLUMN, never a pre-applied filter, so the full population stays visible and silent
+      subsetting is impossible. Definition: hg38 ref-check == match AND canonical single-base ACGT
+      SNV with ref != alt AND finite effect.
+
+  siraj:
+    file: labels/siraj_single_labels.tsv.gz
+    effect_column: log2Skew
+    se_column: log2Skew_SE
+    sign_convention: "ALT minus REF; positive = ALT more active. No transformation applied."
+    cell_types: [A549, HCT116, HepG2, K562, SK-N-SH]
+    rows: 1520795
+    unique_variants: 304159
+    qc_pass_rows: 1120583
+    qc_pass_variants: 279442
+    primary_population_must_not_filter_on:
+      [log2Skew_FDR, emVar, active, effect magnitude, effect-size decile]
+    retained_columns: [log2Skew_FDR, active, emVar, active_any_cell_type, emVar_any_cell_type,
+                       log2FC_activity]
+
+  abell:
+    file: labels/abell_single_labels.v1.0.2.tsv.gz
+    deprecated_do_not_use:
+      file: labels/abell_single_labels.tsv.gz
+      reason: >
+        The v1.0.0 file has 792 (variant_id, cell_type) keys carrying TWO qc_pass rows each. The
+        probe joins embeddings to labels on variant_id, so each of those keys pairs one delta_z
+        vector with two conflicting targets -- opposite in sign for 400 of the 792. Superseded by
+        v1.0.2. Kept on disk unmodified because published v1.0.0 results were computed against it.
+    correction: >
+        v1.0.2 flips qc_pass True -> False on all 1,584 rows of those 792 keys. Rows are NOT
+        deleted, the column schema is unchanged, and group_id/fold are byte-identical, so
+        splits/abell_probe_folds.tsv remains valid and no re-extraction is required.
+        Regenerate with scripts/build_corrected_abell_labels.py (byte-reproducible; the script
+        refuses to run unless the v1.0.0 input matches its recorded sha256).
+        Excluded rows are itemised with their cause in qc/abell_v1.0.2_excluded_rows.tsv.
+    effect_column: log2FoldChange_allele
+    se_column: lfcSE_allele
+    sign_convention: >
+      ALT minus REF. NOT documented by the source; established empirically against the independent
+      pair table (scripts/verify_abell_sign_convention.py): Spearman +0.530 / +0.521 across the two
+      variant slots. No transformation applied.
+    cell_types: [GM12878]
+    rows: 30504
+    unique_variants: 29565
+    qc_pass_rows: 26120          # v1.0.2; was 27704 in the deprecated v1.0.0 file
+    qc_pass_variants: 26120      # v1.0.2 guarantees one qc_pass row per (variant_id, cell_type)
+    retained_columns: [padj_allele, pvalue_allele, baseMean_allele, geneID, varID, pool]
+
+  kircher:
+    file: labels/kircher_single_labels.v1.0.3.tsv.gz
+    deprecated_do_not_use:
+      file: labels/kircher_single_labels.tsv.gz
+      reason: >
+        Built from the raw 29-source-file Kircher deposit, in which several files are alternate
+        reporter constructs or timepoints for the SAME locus and collide at identical genomic
+        coordinates (SORT1 / SORT1-flip / SORT1.2, PKLR-24h / PKLR-48h, LDLR / LDLR.2,
+        TERT-GAa / GBM / GSc / HEK). 6,391 variant_id groups -- 21.7% of variants -- carry
+        duplicate rows, so the probe pairs one delta_z vector with several conflicting targets.
+        Kept on disk unmodified because results predating this correction were computed against it.
+    correction: >
+        v1.0.3 rebuilds the labels from this benchmark's own curated 14-element ground truth
+        (figure10_observed_all_variants.tsv), joined by genomic coordinate rather than by file
+        name, which avoids the raw-deposit aliasing entirely. The curated table keeps exactly one
+        construct per locus (SORT1, PKLR-48h, LDLR, TERT-GBM) and restricts to the 14 curated
+        elements; cell_type comes from its assay_cell_line field. group_id and fold are NOT
+        invented -- they are recomputed on the corrected population by the UNMODIFIED
+        scripts/lib/group_folds.py, with the same tokens ([variant, element_file_stem]) and the
+        same seed (20260908) named in section 3. Regenerate with
+        qc/label_corrections/build_corrected_kircher_labels.py (needs the curated table, read from
+        $PROJECT_ROOT/kircher_figure10_inputs/).
+        INDEPENDENTLY VERIFIED before shipping: recomputing group_id and fold from the shipped
+        labels using this package's own group_folds.py reproduces splits/kircher_probe_folds.tsv
+        on all 19,933 variants; and the reconstructed qc_pass agrees with the deprecated file's
+        qc_pass -- which did apply the full hg38 ref-check -- on all 19,933 variants, zero
+        disagreements.
+        UNLIKE ABELL, the Kircher SPLITS ALSO CHANGE: splits/kircher_probe_folds.tsv is the
+        corrected manifest (the superseded v1.0.0 manifest is not shipped). Re-extraction is NOT required -- every qc_pass variant already has embeddings -- but
+        assemble_layer_metadata.py MUST be re-run so single_variant_metadata.tsv.gz picks up the
+        new labels. run_linear_probe.py reads qc_pass and experimental_effect from that metadata,
+        never from its own --labels argument, so skipping the re-assemble silently keeps the old
+        labels in force.
+    effect_column: log2_value
+    se_column: null
+    se_note: "source provides no standard error; experimental_se is NA by design, never imputed"
+    rows: 19933                  # v1.0.3; was 44647 in the deprecated raw-deposit file
+    unique_variants: 19933       # one row per variant; zero duplicate variant_id rows
+    qc_pass_rows: 17663          # v1.0.3; was 39170
+    qc_pass_variants: 17663      # v1.0.3; was 29444
+    curated_elements: 14         # was 29 raw source stems
+    qc_pass_definition: >
+        is_snv AND ref/alt in {A,C,G,T} AND ref != alt AND finite experimental_effect. The curated
+        table carries neither an eligible_for_scoring column nor an hg38 ref-check column, so those
+        two components of the original definition could not be recomputed directly. They are not
+        needed for this population: the reconstruction agrees exactly with the deprecated file's
+        qc_pass, which did apply them.
+    retained_columns: [p_value, element_file_stem, element, element_type, target_gene,
+                       exclusion_reason]
+    exclusion_reason_note: "not carried by the curated table; column present but empty in v1.0.3"
+
+# --------------------------------------------------------------------------------------------
+# 3. SPLITS  (frozen; grouped 5-fold, never random)
+# --------------------------------------------------------------------------------------------
+splits:
+  schema: [variant_id, locus_group, fold, has_single_variant_label]
+  n_outer_folds: 5
+  seed: 20260908
+  assignment: >
+    Deterministic balanced greedy assignment over locus groups (scripts/lib/group_folds.py), not
+    sklearn GroupKFold. Both are group-disjoint; the greedy version balances row counts far better
+    under the extreme group-size skew in Siraj and Kircher. Siraj folds span 224,116-224,117 rows.
+
+  grouping_method: >
+    Union-find over a token graph. Two observations sharing any token are merged into one component;
+    the group id is a SHA-256 of the sorted member list, so it is content-addressed and
+    order-independent.
+
+  tokens:
+    siraj:   [variant, region, oligo_sha256, cs_id, pair_edge, oligo_overlap]
+    abell:   [variant, gene_ENSG, construct_varID, pair_edge, oligo_overlap]
+    kircher: [variant, element_file_stem]
+
+  mandatory_properties:
+    - "Every cell-type measurement of a variant inherits ONE fold (keyed on variant_id, never row)."
+    - "Both members of every assayed pair share one group and one fold (verified: 0 of 2504 Siraj
+       and 0 of 2038 Abell pairs split across folds)."
+    - "Variants whose designed oligos overlap share one group, so train and test are
+       SEQUENCE-DISJOINT (verified: 0 cross-fold overlapping neighbours within each oligo span)."
+    - "No variant appears in more than one fold or more than one group."
+
+  oligo_overlap_rule:
+    description: >
+      Edge between two variants when their designed oligos share sequence, |pos_i - pos_j| < span.
+      This is an assay design parameter, never tuned, and is NOT an arbitrary genomic window.
+      Without it, annotation-based grouping alone left 26,119 pairs of QC-passing Siraj variants
+      with physically overlapping oligos on opposite sides of a train/test split.
+    span_bp:
+      siraj: 200      # measured: census of all 365,762 rows of stable2.txt.gz
+      abell: 200      # not documented by the source; set to the Siraj value
+      kircher: null   # not needed; element grouping already gives zero cross-fold neighbours
+
+  files:
+    siraj: splits/siraj_probe_folds.tsv
+    abell: splits/abell_probe_folds.tsv
+    kircher: splits/kircher_probe_folds.tsv
+
+# --------------------------------------------------------------------------------------------
+# 4. REPRESENTATION AND FEATURE
+# --------------------------------------------------------------------------------------------
+representation:
+  feature: "delta_z = z_alt - z_ref"
+  forbidden:
+    - "[z_ref, z_alt] concatenation as the primary representation"
+    - "reversing the sign (must match the ALT-minus-REF experimental convention)"
+    - "fine-tuning any foundation model; all weights stay frozen"
+
+  pooling:
+    method: mean_local
+    region: "the full designed MPRA oligo"
+    window: "[pos - 99, pos + 100] inclusive, one-based hg38 (99 upstream, variant, 100 downstream)"
+    justification: >
+      Verified by census over all 365,762 rows of Siraj's stable2.txt.gz: all 336,475 usable oligo
+      pairs differ at exactly one base, and that base sits at offset -1 from the oligo centre in all
+      336,475 (single-valued distributions, not merely dominant). The 29,287 exceptions are all
+      indels, none of which are in the QC-passing SNV population.
+
+  numerical_precision:
+    requirement: >
+      MANDATORY per-model check before extraction. delta_z is a difference of two large, nearly
+      parallel vectors, which amplifies relative error by roughly |z| / |delta_z|. Every model must
+      verify that embeddings are BITWISE INVARIANT to microbatch size across several batch shapes
+      (1, 2 and 4 at minimum) in the dtype it will actually use.
+    why_several_shapes: >
+      NT's bfloat16 drift was non-monotone: microbatch 4 matched microbatch 1 bitwise while
+      microbatch 2 diverged by 1059% of mean|delta_z|. Testing a single pair of shapes would have
+      certified it as safe.
+    measured:
+      nt:   {dtype: float32, reason: "bf16 fails the batch-invariance check"}
+      evo2: {dtype: float16, reason: "fp32 impossible (vortex attention.py:97); bf16 vs fp16
+                                      disagree at cosine 0.9867, so bf16 has not converged"}
+
+# --------------------------------------------------------------------------------------------
+# 5. EMBEDDING STORAGE FORMAT  (validate with scripts/validate_embedding_format.py)
+# --------------------------------------------------------------------------------------------
+embedding_format:
+  directory: "embeddings/<model>/<dataset>/"
+  arrays: "float32 .npy; never store embedding dimensions as TSV columns"
+  single_variant_metadata:
+    file: single_variant_metadata.tsv.gz
+    columns: [variant_id, cell_type_if_relevant, group_id, fold, ref, alt,
+              experimental_effect, qc_pass, embedding_file, embedding_row]
+  pair_metadata:
+    file: pair_metadata.tsv.gz
+    columns: [pair_id, group_id, fold, haplotype, embedding_file, embedding_row]
+    haplotype_vocabulary: ["00", "10", "01", "11"]
+    haplotype_mapping:
+      siraj: {"00": activity_refref, "10": activity_altref,
+              "01": activity_refalt, "11": activity_altalt}
+      abell: {"00": activity_expr, "10": activity_var1,
+              "01": activity_var2, "11": activity_joint}
+  authority: >
+    The frozen split manifest is authoritative for group_id and fold. Embedding metadata must AGREE
+    with it; it may never contradict it or introduce a variant absent from it.
+  shard_contract: >
+    A shard counts as complete only when its sentinel exists AND records a row count and sha256 that
+    match the array on disk. A truncated-but-loadable array must be recomputed, never adopted.
+
+# --------------------------------------------------------------------------------------------
+# 6. PROBE  (scripts/run_linear_probe.py, run UNMODIFIED by every model)
+# --------------------------------------------------------------------------------------------
+probe:
+  estimator: "sklearn.linear_model.Ridge(fit_intercept=True, solver='cholesky')"
+  solver_pinned_because: >
+    solver='auto' dispatches on data shape, so models with different embedding widths could be fit
+    by different solvers with different numerical behaviour.
+  preprocessing: "StandardScaler(with_mean=True, with_std=True), fit on OUTER-TRAINING ROWS ONLY"
+  zero_variance_features: "scale set to 1.0, so constant dimensions pass through as 0, never NaN"
+
+  nested_cv:
+    outer_folds: 5
+    outer_source: "taken VERBATIM from the frozen split manifest; never recomputed"
+    inner_folds: 5
+    inner_grouping: "locus groups within each outer-training set; group-disjoint by construction"
+    alpha_grid: "numpy.logspace(-6, 6, 13)"
+    alpha_grid_rationale: >
+      Wide deliberately. 13 ridge solves are negligible beside extraction, and a grid that clips at
+      its boundary silently reports a CONSTRAINED optimum. Endpoint selections are counted and
+      warned about.
+    selection_metric: "mean inner-fold Spearman; ties broken by lower RMSE, then by smaller alpha"
+    forbidden: "alpha must never be selected using outer-test performance"
+
+  stratify_by_cell_type:
+    siraj: true
+    abell: false
+    kircher: false
+    rationale: >
+      Whether the probe fits a SEPARATE nested CV per cell type is a per-dataset PROTOCOL decision,
+      not something to infer from whether a cell_type column happens to hold more than one value.
+      Siraj genuinely crosses 5 cell types over the same variants, so stratifying is meaningful.
+      Abell is single-cell-type (GM12878). Kircher's cell_type is a PROPERTY OF THE ELEMENT -- each
+      curated regulatory element was assayed in one cell line -- so it does not cross variants, and
+      its CV unit is the element (each of the 14 elements is one locus group; whole elements are
+      assigned to the 5 folds), exactly as the kircher split section says.
+      Inferring stratification from the column shattered Kircher's 14 elements into 9 cell-type
+      buckets, 5 of which held a single group.
+    consumed_by: scripts/run_linear_probe.py (read from this file, never hardcoded separately)
+
+  siraj_cell_types: >
+    A separate nested CV per cell type. The headline number is the UNWEIGHTED macro average across
+    cell types; pooled variant x cell-type rows are never used for the primary summary.
+
+  determinism: >
+    No randomness: cholesky is deterministic and fold assignment is hash-based. There is no
+    random_state, and results reproduce without one.
+
+# --------------------------------------------------------------------------------------------
+# 7. METRICS
+# --------------------------------------------------------------------------------------------
+metrics:
+  single_variant: [n_test, spearman, pearson, direction_accuracy, r2, rmse, selected_alpha]
+  spearman: "scipy.stats.spearmanr (average ranks for ties); NaN on a constant vector, never 0"
+  direction_accuracy: "rows with an exactly-zero measured effect carry no direction and are excluded"
+  pair: [n_pairs, auroc, auprc, spearman, pearson, additive_baseline_comparison]
+  zero_shot_baselines:
+    - "native likelihood / track score (reuse existing results; do not recompute)"
+    - "cosine similarity and dot product between z(ALT) and z(REF), computed from the same
+       embeddings with no training"
+    - "cosine distance is UNSIGNED and must be evaluated against abs(effect), never signed effect"
+
+# --------------------------------------------------------------------------------------------
+# 8. PAIR TRANSFER
+# --------------------------------------------------------------------------------------------
+pair_transfer:
+  training_rule: >
+    The probe is trained ONLY on single-variant experimental labels. Never on AB activity, epsilon,
+    pair significance, or interaction type. The probe is never refit on pair data, and no scaler is
+    ever refit on pair data.
+
+  algebra:
+    notation: >
+      Write everything in terms of f(z_haplotype), the probe applied to a raw haplotype embedding.
+      Do NOT reintroduce yhat_A / yhat_B shorthand: it hides the intercept bookkeeping and is how
+      the additive-baseline formula was previously stated incorrectly.
+    epsilon_pred:    "f(z11) - f(z10) - f(z01) + f(z00)"
+    joint_hat_AB:    "f(z11) - f(z00)"
+    additive_hat_AB: "f(z10) + f(z01) - 2*f(z00)"
+    required_identity: "joint_hat_AB - additive_hat_AB == epsilon_pred, exactly, within tolerance"
+    warning: >
+      additive_hat_AB uses 2*f(z00), NOT f(z00). The one-copy form fails the required identity by
+      exactly f(z00), which still carries the intercept and centring terms that the contrast exists
+      to cancel. Verified numerically; enforced by scripts/test_run_linear_probe.py.
+    tracking: >
+      joint_hat_AB and additive_hat_AB are first-class saved quantities, not derived afterwards.
+      Their difference is the decisive test of whether the probe learned anything beyond summing
+      marginals; epsilon_pred alone is not sufficient.
+
+  protocols:
+    primary_locus_held_out: >
+      For every test pair at locus L, no single-variant data from locus L may train the probe.
+      Reuses the same frozen outer locus folds.
+    secondary_marginal_calibrated: >
+      Single-variant marginals for A and B may participate in calibration; never AB activity,
+      epsilon, or the non-additive label. Outputs labelled marginal_calibrated and never mixed with
+      the primary results.
+
+  siraj:
+    ground_truth: [mpra_epsilon, siraj_non_additive_flag, siraj_interaction_type]
+    forbidden: >
+      Do NOT reconstruct experimental epsilon from a naive ALTALT - ALTREF - REFALT + REFREF
+      difference-in-differences. This applies to the LABEL side only; epsilon_pred (model side) is
+      correctly computed via the four-haplotype embedding contrast.
+    primary_detection: "abs(epsilon_pred) against siraj_non_additive_flag (avoids signed
+                        allele-recoding ambiguity)"
+    signed_analysis: "amplifying vs dampening implemented separately and documented; never silently
+                      mixed with the unsigned detection task"
+
+  abell:
+    ground_truth_file: labels/abell_pair_labels.tsv.gz   # curated pair labels
+    ground_truth: [mpra_epsilon, abell_official_nonadditive_flag]
+    positives: 19
+    deprecated_do_not_use:
+      column: abell_non_additive_flag (in data/harmonized/abell_pair_level_table.hg38.tsv.gz)
+      positives: 67
+      note: >
+        Byte-identical to deprecated_joint_haplotype_flag in the curated pair labels. Flags joint-haplotype
+        hits, not interaction. Only 3 of its 67 positives are also official positives, so it is a
+        DIFFERENT label, not a looser threshold on the same one.
+    power_caveat: >
+      With 19 significant pairs out of 2,038 (0.93%), a null result here is EXPECTED and essentially
+      uninformative, not a probing failure, and must be reported as such.
+
+  kircher:
+    pair_transfer: false
+    reason: "no diplotype data; single-variant benchmark only"
+
+# --------------------------------------------------------------------------------------------
+# 9. FORBIDDEN (any of these invalidates a run)
+# --------------------------------------------------------------------------------------------
+forbidden:
+  - "random-splitting rows or variants within a locus"
+  - "splitting the same variant across cell types into different folds"
+  - "tuning alpha or representation layer on test performance"
+  - "scaling features using test data"
+  - "filtering Siraj by effect-size decile, or to emVars/active-only, for the primary benchmark"
+  - "using pair epistasis labels during primary probe training"
+  - "fitting a new scaler on pair-haplotype data"
+  - "fine-tuning any foundation model"
+  - "treating a partial embedding shard as complete"
+  - "regenerating labels or splits independently instead of using these frozen files"
+
+# --------------------------------------------------------------------------------------------
+# 10. DECISIONS LEFT OPEN AT FREEZE, NOW RESOLVED  (apply to all five models)
+# --------------------------------------------------------------------------------------------
+resolved_decisions:
+  layer_selection_philosophy:
+    question: >
+      Is the representation layer fixed by inspection (one documented choice per model), or is it a
+      tuned hyperparameter inside the nested-CV grid alongside alpha?
+    placeholder: "fixed-by-inspection as PRIMARY, plus a labelled SECONDARY sweep as a diagnostic"
+    complication: >
+      The two model families' depth axes are not comparable. NT is a uniform 29-layer transformer.
+      Evo2-7B is a MIXED 32-block stack: AttentionBlock at blocks 3, 10, 17, 24, 31 and
+      ParallelGatedConvBlock elsewhere, so a depth sweep confounds depth with block type. The track
+      models have their own analogous question (which representation/head to freeze).
+    resolution: >
+      Six prespecified layers per gLM. One layer per dataset is used for every probe readout: the layer
+      with the best out-of-fold single-variant Spearman on the dataset's significant variants (Siraj:
+      unweighted mean over cell types). T2/T3 never enter layer choice. Selected layers:
+      predictions/glm_probe_layers.tsv (paper, Appendix C.1). Track models use one fixed representation each.
+
+  evo2_checkpoint_size:
+    question: "7B or 40B?"
+    resolution: "evo2_7b"
+    reason: "compute availability; 40B has not been shown feasible here"
+    consequence: >
+      A null result from Evo2-7B does not license the claim 'Evo2 does not encode this'. This must
+      be stated wherever Evo2 results appear.
+
+# --------------------------------------------------------------------------------------------
+# 11. PROVENANCE
+# --------------------------------------------------------------------------------------------
+provenance:
+  checksums: qc/FROZEN_CHECKSUMS.txt
+  byte_reproducible: >
+    Labels and splits regenerate byte-identically (verified across two full rebuilds). Gzip writes
+    pin mtime=0 and filename="" so digests are stable.
+  regenerate:
+    - "python3 scripts/build_labels_and_splits.py"
+    - "python3 scripts/check_sequence_overlap_leakage.py"
+  qc_documents:
+    - qc/abell_v1.0.2_excluded_rows.tsv
+    - qc/capture_aliasing_verdict.json

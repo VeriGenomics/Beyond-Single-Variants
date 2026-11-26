@@ -1,0 +1,15 @@
+element	dnase_pattern	h3k_pattern	cage_pattern	rna_pattern	notes
+F9	(?=.*DNASE:K562)	(?=.*CHIP:K562)(?=.*H3K4me3)	(?=.*CAGE:K562)	(?=.*RNA:K562)	K562 tracks, matching the paper's F9 exception.
+LDLR	(?=.*DNASE:adrenal gland)	(?=.*CHIP:adrenal gland)(?=.*H3K4me3)	(?=.*CAGE:adrenal gland)	(?=.*RNA:adrenal gland)	Adrenal gland tracks, matching the Borzoi paper mapping.
+SORT1	(?=.*DNASE:HepG2)	(?=.*CHIP:HepG2)(?=.*H3K9ac|.*H3K4me1)	(?=.*CAGE:HepG2)	(?=.*RNA:HepG2)	HepG2 tracks, matching the original Kircher/Enformer mapping.
+GP1BA	(?=.*DNASE:K562)	(?=.*CHIP:K562)(?=.*H3K4me3)	(?=.*CAGE:K562)	(?=.*RNA:K562)	K562 tracks.
+HBB	(?=.*DNASE:K562)	(?=.*CHIP:K562)(?=.*H3K4me3)	(?=.*CAGE:K562)	(?=.*RNA:K562)	K562 tracks.
+HBG1	(?=.*DNASE:K562)	(?=.*CHIP:K562)(?=.*H3K4me3)	(?=.*CAGE:K562)	(?=.*RNA:K562)	K562 tracks.
+PKLR	(?=.*DNASE:K562)	(?=.*CHIP:K562)(?=.*H3K4me3)	(?=.*CAGE:K562)	(?=.*RNA:K562)	K562 tracks.
+HNF4A	(?=.*DNASE:HEK293)	(?=.*CHIP:HEK293)(?=.*H3K4me3)	(?=.*CAGE:HEK293)	(?=.*RNA:adrenal gland)	HEK293 regulatory and adrenal RNA fallback from the Borzoi paper mapping.
+MSMB	(?=.*DNASE:HEK293)	(?=.*CHIP:HEK293)(?=.*H3K4me3)	(?=.*CAGE:HEK293)	(?=.*RNA:adrenal gland)	HEK293 regulatory and adrenal RNA fallback from the Borzoi paper mapping.
+TERT	(?=.*DNASE:HEK293)	(?=.*CHIP:HEK293)(?=.*H3K4me3)	(?=.*CAGE:HEK293)	(?=.*RNA:adrenal gland)	AlphaGenome metadata has no direct glioblastoma tracks; use HEK293/adrenal fallback.
+MYCrs6983267	(?=.*DNASE:HEK293)	(?=.*CHIP:HEK293)(?=.*H3K4me1)	(?=.*CAGE:HEK293)	(?=.*RNA:adrenal gland)	HEK293 regulatory and adrenal RNA fallback from the Borzoi paper mapping.
+ZFAND3	(?=.*DNASE:.*pancreas)	(?=.*CHIP:.*pancreas)(?=.*H3K4me1|.*H3K27ac)	(?=.*CAGE:.*pancreas)	(?=.*RNA:.*pancreas)	Pancreas tracks.
+IRF6	(?=.*DNASE:.*keratinocyte)	(?=.*CHIP:.*keratinocyte)(?=.*H3K4me1|.*H3K27ac)	(?=.*CAGE:.*keratinocyte)	(?=.*RNA:.*keratinocyte)	Keratinocyte tracks.
+IRF4	(?=.*DNASE:.*SK-MEL|.*DNASE:.*melanocyte)	(?=.*CHIP:.*melanocyte)(?=.*H3K4me1)	(?=.*CAGE:.*melanocyte)	(?=.*RNA:.*SK-MEL|.*RNA:.*melanocyte)	SK-MEL when available, otherwise melanocyte tracks.
