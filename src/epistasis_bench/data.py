@@ -36,7 +36,7 @@ def predictions_dir() -> Path:
 def _read(path: Path) -> pd.DataFrame:
     if not path.exists():
         if path.name == "siraj_single_variant.tsv.gz" and path.parent == predictions_dir():
-            hint = "distributed separately; see predictions/README.md"
+            hint = "omitted from git due to size; see predictions/README.md to regenerate"
         elif path.name.startswith("abell_") and path.parent == data_dir():
             hint = "Abell et al. values are not redistributed; run: python scripts/rebuild_abell.py"
         elif not path.parent.is_dir():
