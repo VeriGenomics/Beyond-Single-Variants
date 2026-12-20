@@ -7,17 +7,14 @@ table** in [data/benchmark/](../data/benchmark/): same rows, same order.
 |---|---|---|
 | `siraj_pairs.tsv.gz`, `abell_pairs.tsv.gz` | pair × cell type | yes (Abell ground truth: `scripts/rebuild_abell.py`) |
 | `abell_single_variant.tsv.gz`, `kircher_single_variant.tsv.gz` | variant (× cell type) | yes |
-| `siraj_single_variant.tsv.gz` | 1,111,996 variant × cell type | **external** (93 MB) |
+| `siraj_single_variant.tsv.gz` | 1,111,996 variant × cell type | not in git (93 MB; regenerate via paper/) |
 | `geuvadis_t4_gene_summary.tsv` | model × gene (300 genes) | yes |
-| `all5_per_individual.tsv.gz` | 1,052,079 model × gene × individual (500 genes; covers all 300 T4 genes × 421 individuals) | **external** (39 MB) |
+| `all5_per_individual.tsv.gz` | 1,052,079 model × gene × individual (500 genes; covers all 300 T4 genes × 421 individuals) | not in git (39 MB; regenerate via paper/personal_genomes/) |
 | `glm_probe_layers.tsv` | NT / Evo 2 probe layer per dataset | yes |
 
-**External files.** `siraj_single_variant.tsv.gz` (93 MB) and `all5_per_individual.tsv.gz` (39 MB; T4
-per-individual predictions) are distributed separately as versioned release assets (see the repository
-releases page). Place `siraj_single_variant.tsv.gz` in this folder, or point
-`EPISTASIS_BENCH_PREDICTIONS` at a folder that contains every file. For the T4 appendix analyses
-(`paper/appendix/t4_personal_genomes/`), place `all5_per_individual.tsv.gz` at
-`$PROJECT_ROOT/sasse2023_fig1c_reproduction/pilot_results/final/all5_per_individual.tsv.gz`.
+**Large files omitted from git.** Two large tables are omitted from git and can be regenerated locally from the original authors' published data:
+- `siraj_single_variant.tsv.gz` (93 MB): regenerate from Siraj et al. (2026) ([Zenodo 10.5281/zenodo.15297965](https://doi.org/10.5281/zenodo.15297965)) using [`paper/zero_shot/`](../paper/zero_shot/) and [`paper/linear_probing/`](../paper/linear_probing/), then place in `predictions/` (or set `EPISTASIS_BENCH_PREDICTIONS`).
+- `all5_per_individual.tsv.gz` (39 MB; T4 per-individual predictions, only needed by [`paper/appendix/t4_personal_genomes/`](../paper/appendix/t4_personal_genomes/), as gene-level T4 summaries are already included in `geuvadis_t4_gene_summary.tsv`): regenerate from the original open-access [1000 Genomes Project](https://www.internationalgenome.org/data) phased genotypes, GEUVADIS LCL RNA-seq ([ArrayExpress E-GEUV-1](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-GEUV-1)), and Huang et al. (2023) gene/sample lists ([github.com/ni-lab/personalized-expression-benchmark](https://github.com/ni-lab/personalized-expression-benchmark)) using [`paper/personal_genomes/`](../paper/personal_genomes/), and place at `$PROJECT_ROOT/sasse2023_fig1c_reproduction/pilot_results/final/all5_per_individual.tsv.gz`.
 
 ## Columns
 
@@ -68,7 +65,7 @@ the predicted interaction contrast I = S_AB − S_A − S_B + S_REF.
 - `n_variants`, `n_unique_haplotypes`: variants and distinct haplotypes in the model's window;
 - `gene_symbol`.
 
-**T4 per-individual release asset** (`all5_per_individual.tsv.gz`, external): one row per model, gene
+**T4 per-individual table** (`all5_per_individual.tsv.gz`, regenerated locally via `paper/personal_genomes/`): one row per model, gene
 and 1000 Genomes / GEUVADIS sample (`model`, `gene_id`, `sample_id`, `n_variants_hap0`,
 `n_variants_hap1`, `P_ref`, `P_full`, `P_add`, `R`, `hap0_pred`, `hap1_pred`; no observed expression
 values).
