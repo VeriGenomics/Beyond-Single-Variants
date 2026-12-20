@@ -6,7 +6,9 @@ whether models can **compose** variant effects. It is built from MPRA diplotype 
 all four haplotypes (REF, A, B, AB) of thousands of variant pairs, together with ~1.15M single-variant
 measurements and 421 phased personal genomes.
 
-> Official code and benchmark release for **Beyond Single Variants: A Benchmark for Regulatory Epistasis in Genomic Sequence Models** (ICLR 2027).
+> Official code and benchmark release for **[Beyond Single Variants: A Benchmark for Regulatory Epistasis in Genomic Sequence Models](https://openreview.net/forum?id=FVwIiNbeUM)** (ICLR 2027).
+>
+> 📄 **[Paper (OpenReview)](https://openreview.net/forum?id=FVwIiNbeUM)** · 📝 **[Blog Post](https://wenkaihann.github.io/blog/2026/12/17/can-genomic-ai-add-two-mutations/)**
 
 | Task | Question | Data | Metric |
 |---|---|---|---|
@@ -44,10 +46,12 @@ of the checkout. After a non-editable install, run it from the repository root o
 github.com/nsabell/mpra-v2 (tag v1.0), checks their SHA-256 and rebuilds the Abell task tables. Until
 then, `epistasis-bench` and the tests skip Abell.
 
-The Siraj single-variant baseline predictions (93 MB) are distributed separately; see
-[predictions/README.md](predictions/README.md). Without that file, `epistasis-bench baselines` and the
-tests skip Siraj T1. Everything else, including scoring your own Siraj T1 predictions, runs from this
-repository alone.
+The Siraj single-variant baseline prediction table (`predictions/siraj_single_variant.tsv.gz`, 93 MB) is
+omitted from git due to file size; it can be regenerated from the authors' published Siraj et al. (2026)
+dataset ([Zenodo 10.5281/zenodo.15297965](https://doi.org/10.5281/zenodo.15297965)) via [paper/](paper/)
+(see [predictions/README.md](predictions/README.md) and [data/README.md](data/README.md#sources-and-licences)).
+Without that file, `epistasis-bench baselines` and `pytest` skip Siraj T1 baselines; everything else,
+including scoring your own Siraj T1 predictions, runs directly from this repository.
 
 ### Score your own model
 
