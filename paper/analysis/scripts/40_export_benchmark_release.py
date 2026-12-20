@@ -2,7 +2,7 @@
 """Export the benchmark release: task tables (ground truth + locus groups + folds) and the
 per-unit predictions of the five models under both readouts.
 
-The tables are built with the same loaders as Table 1 / Table A3 (`32_table1.py`,
+The tables are built with the same loaders as Table 1 / Table A2 (`32_table1.py`,
 `36_table_a2.py`), so `epistasis_bench evaluate` on the exported files reproduces those
 tables exactly (checked by `tests/test_reproduce_paper.py`).
 

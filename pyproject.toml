@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "epistasis-bench"
-version = "1.0.0"
+version = "1.0.1"
 description = "Benchmark for regulatory epistasis (variant composition) in genomic sequence models"
 readme = "README.md"
 requires-python = ">=3.9"

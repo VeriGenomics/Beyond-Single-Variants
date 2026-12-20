@@ -6,7 +6,7 @@ whether models can **compose** variant effects. It is built from MPRA diplotype 
 all four haplotypes (REF, A, B, AB) of thousands of variant pairs, together with ~1.15M single-variant
 measurements and 421 phased personal genomes.
 
-> Anonymous code release accompanying a paper under double-blind review.
+> Official code and benchmark release for **Beyond Single Variants: A Benchmark for Regulatory Epistasis in Genomic Sequence Models** (ICLR 2027).
 
 | Task | Question | Data | Metric |
 |---|---|---|---|
@@ -28,11 +28,11 @@ and a model's predicted interaction is the same contrast applied to its scores o
 ## Quick start
 
 ```bash
-git clone <this repository> && cd <repository>
+git clone https://github.com/VeriGenomics/Beyond-Single-Variants.git && cd Beyond-Single-Variants
 pip install -e ".[test]"    # numpy, pandas, scipy, scikit-learn (+ pytest)
 python scripts/rebuild_abell.py    # builds the Abell tables from the authors' published files (see below)
 epistasis-bench baselines --datasets abell kircher   # score the five released models + 1/distance
-pytest tests/               # reproduces every Table 1 / Table A3 value from the released files
+pytest tests/               # reproduces every Table 1 / Table A2 value from the released files
 ```
 
 The package reads the task tables from `data/benchmark/` and the baseline predictions from `predictions/`
@@ -112,7 +112,7 @@ Their T1 and T2 scores weight accessibility and histone tracks equally (modality
 [predictions/README.md](predictions/README.md).
 
 Abell and Kircher: `epistasis-bench baselines --datasets abell kircher` and
-[results/paper_table_a3.tsv](results/paper_table_a3.tsv). T4 per-gene results:
+[results/paper_table_a2.tsv](results/paper_table_a2.tsv). T4 per-gene results:
 [predictions/geuvadis_t4_gene_summary.tsv](predictions/geuvadis_t4_gene_summary.tsv) (checked by the tests).
 
 ## Repository layout
@@ -124,16 +124,15 @@ data/harmonized/       harmonized hg38 pair-level tables (Siraj ε in the ref/al
 data/abell_keys/       value-free keys from which scripts/rebuild_abell.py rebuilds the Abell tables
 scripts/               rebuild_abell.py
 predictions/           per-unit predictions of the five baseline models (zero-shot + linear probe)
-results/               paper values used by the reproduction test (Table A3, plus the Abell fitted
-                       1/distance row, which the paper does not print)
-tests/                 reproduction test (Table 1 / Table A3 / T4)
+results/               paper values used by the reproduction test (Table A2)
+tests/                 reproduction test (Table 1 / Table A2 / T4)
 paper/                 full pipeline: scoring, probes, personal genomes, figures, appendix analyses
 envs/                  pinned conda environments, model checkpoints, external code
 ```
 
 ## Reproducing the paper
 
-`tests/test_reproduce_paper.py` recomputes every T1–T3 cell of Table 1 and Table A3 (5 models ×
+`tests/test_reproduce_paper.py` recomputes every T1–T3 cell of Table 1 and Table A2 (5 models ×
 2 readouts + 1/distance, 3 datasets) and the T4 rows of Table 1 from the released files (Abell after
 `scripts/rebuild_abell.py`).
 [paper/README.md](paper/README.md) documents the full pipeline from the published MPRA tables and model
@@ -150,4 +149,16 @@ Please cite the original studies when you use the benchmark.
 
 ## Citation
 
-Citation details will be added after the review period.
+If you use this benchmark or code, please cite:
+
+```bibtex
+@inproceedings{feng2027beyond,
+  title     = {Beyond Single Variants: A Benchmark for Regulatory Epistasis in Genomic Sequence Models},
+  author    = {Feng, Junxi and Yang, Siying and Han, Wenkai},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027},
+  url       = {https://github.com/VeriGenomics/Beyond-Single-Variants}
+}
+```
+
+Please also cite the original data studies (Siraj et al., 2026; Abell et al., 2022; Kircher et al., 2019; Lappalainen et al., 2013) listed in [data/README.md](data/README.md#sources-and-licences).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Table A4 / F4: additional metrics (Siraj, Table 1 sets, zero-shot + linear probe):
+"""Table A3 / F4: additional metrics (Siraj, Table 1 sets, zero-shot + linear probe):
 
 T1/T2  signed Pearson r (keeps direction)             -- does the linear correspondence match Spearman?
 T1/T2  NDCG@100: rank by |predicted effect|, relevance = |measured effect|  -- are large effects found first?

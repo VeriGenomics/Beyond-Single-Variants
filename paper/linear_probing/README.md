@@ -15,7 +15,7 @@ applied unchanged to the four haplotypes of each held-out pair for T2/T3. The fu
 | Penalty | α ∈ `numpy.logspace(-6, 6, 13)`, chosen by mean Spearman over 5 group-disjoint inner folds (ties: lower RMSE, then the smaller α). Only α is tuned |
 | Outer folds | 5 locus-grouped folds from `splits/` (seed 20260908); per dataset and per Siraj cell type |
 | gLM layer | one layer per dataset, chosen by out-of-fold single-variant ρ (`../../predictions/glm_probe_layers.tsv`); T2/T3 never enter layer choice |
-| Pairs (T2/T3) | ε̂ = S[h(AB)] − S[h(A)] − S[h(B)] + S[h(REF)] with the frozen single-variant probe. Pair window: 200 bp at the midpoint (gLMs); 99 bp upstream of the left variant to 100 bp downstream of the right (track models) |
+| Pairs (T2/T3) | ε̂ = f[h(AB)] − f[h(A)] − f[h(B)] + f[h(REF)] with the frozen single-variant probe. Pair window: 200 bp at the midpoint (gLMs); 99 bp upstream of the left variant to 100 bp downstream of the right (track models) |
 
 ## Contents
 
@@ -27,7 +27,7 @@ applied unchanged to the four haplotypes of each held-out pair for T2/T3. The fu
 | `production/` | Enformer, Borzoi and AlphaGenome representation extraction (single variants and pairs), track-model pair transfer, Slurm templates |
 | `slurm/` | Slurm array templates for NT/Evo 2 extraction and the layer sweep |
 | `qc/` | `FROZEN_CHECKSUMS.txt` (sha256 of the protocol, probe code, labels and splits); `abell_v1.0.2_excluded_rows.tsv` (rebuilt by `../../scripts/rebuild_abell.py`); `capture_aliasing_verdict.json` (representation-capture provenance check); `label_corrections/` (Kircher v1.0.3 rebuild) |
-| `results/` | NT and Evo 2 per-layer single-variant results, the layer-sweep summary (cf. Table C1), and NT/Evo 2 pair-transfer predictions |
+| `results/` | NT and Evo 2 per-layer single-variant results, the layer-sweep summary (cf. Table C1), and NT/Evo 2 pair-transfer predictions. *Note:* `results/pair_transfer/pair_metrics_{nt,evo2}_siraj.tsv` and the `epsilon_exp` column of `pair_predictions_{nt,evo2}_siraj.tsv.gz` are archived pre-harmonization outputs (`n=149`, before ref/alt sign harmonization and common-set restriction to `n=143`); `epsilon_pred` is invariant to the label sign fix and is joined against harmonized ref/alt `mpra_epsilon` in `../../predictions/siraj_pairs.tsv.gz` and `../analysis/` |
 
 ## Environment variables
 

@@ -9,11 +9,15 @@ table** in [data/benchmark/](../data/benchmark/): same rows, same order.
 | `abell_single_variant.tsv.gz`, `kircher_single_variant.tsv.gz` | variant (× cell type) | yes |
 | `siraj_single_variant.tsv.gz` | 1,111,996 variant × cell type | **external** (93 MB) |
 | `geuvadis_t4_gene_summary.tsv` | model × gene (300 genes) | yes |
+| `all5_per_individual.tsv.gz` | 1,052,079 model × gene × individual (500 genes; covers all 300 T4 genes × 421 individuals) | **external** (39 MB) |
 | `glm_probe_layers.tsv` | NT / Evo 2 probe layer per dataset | yes |
 
-**External files.** `siraj_single_variant.tsv.gz` and the T4 per-individual predictions are released
-with the versioned data archive (link added after the review period). Place `siraj_single_variant.tsv.gz`
-in this folder, or point `EPISTASIS_BENCH_PREDICTIONS` at a folder that contains every file.
+**External files.** `siraj_single_variant.tsv.gz` (93 MB) and `all5_per_individual.tsv.gz` (39 MB; T4
+per-individual predictions) are distributed separately as versioned release assets (see the repository
+releases page). Place `siraj_single_variant.tsv.gz` in this folder, or point
+`EPISTASIS_BENCH_PREDICTIONS` at a folder that contains every file. For the T4 appendix analyses
+(`paper/appendix/t4_personal_genomes/`), place `all5_per_individual.tsv.gz` at
+`$PROJECT_ROOT/sasse2023_fig1c_reproduction/pilot_results/final/all5_per_individual.tsv.gz`.
 
 ## Columns
 
@@ -36,7 +40,7 @@ the predicted interaction contrast I = S_AB − S_A − S_B + S_REF.
   CAGE/RNA.
 - The pair's T3 score is then max |·| over its cell types.
 - `epistasis-bench baselines` uses it for zero-shot T3; the modality-balanced `<model>_zero_shot`
-  column is used for T2. This is how Table 1, Table A3 and Fig. E2 were computed.
+  column is used for T2. This is how Table 1, Table A2 and Fig. E2 were computed.
 
 **Zero-shot, gLMs.** These are sequence likelihoods, so the same score is used for every cell type.
 - **NT** (Nucleotide Transformer v2 500M multi-species): masked 6-mer pseudo-log-likelihood in a
@@ -63,5 +67,10 @@ the predicted interaction contrast I = S_AB − S_A − S_B + S_REF.
 - `corr_full_add`: within-gene Spearman correlation of the full and additive predictions;
 - `n_variants`, `n_unique_haplotypes`: variants and distinct haplotypes in the model's window;
 - `gene_symbol`.
+
+**T4 per-individual release asset** (`all5_per_individual.tsv.gz`, external): one row per model, gene
+and 1000 Genomes / GEUVADIS sample (`model`, `gene_id`, `sample_id`, `n_variants_hap0`,
+`n_variants_hap1`, `P_ref`, `P_full`, `P_add`, `R`, `hap0_pred`, `hap1_pred`; no observed expression
+values).
 
 Definitions: [paper/personal_genomes/docs/SCALAR_DEFINITIONS.md](../paper/personal_genomes/docs/SCALAR_DEFINITIONS.md).

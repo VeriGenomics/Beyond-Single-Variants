@@ -13,7 +13,7 @@ zero_shot/
 linear_probing/                      labels, locus-grouped splits, representation extraction, ridge probes, pair transfer
 personal_genomes/                    GEUVADIS full-haplotype vs additive prediction (T4)
 analysis/scripts/                    common sets, main figures and tables, benchmark export
-appendix/                            appendix analyses (B.1, C.3 forthcoming, E.4-E.7, F.2-F.4, Table A4)
+appendix/                            appendix analyses (B.1, C.3, E.4-E.7, F.2-F.4, Table A3)
 ```
 
 ## Setup
@@ -144,8 +144,7 @@ See [appendix/README.md](appendix/README.md).
 
 ## Paper item → script
 
-Several script names and docstrings use an earlier figure/table numbering (e.g. `36_table_a2.py` writes
-Table A3, `build_figure6_personal_genome.py` writes Figure 4). The table below gives the paper's numbering.
+Several script names and docstrings use an earlier figure/table numbering (e.g. `build_figure6_personal_genome.py` writes Figure 4). The table below gives the paper's numbering.
 
 | Paper item | Script |
 |---|---|
@@ -154,12 +153,12 @@ Table A3, `build_figure6_personal_genome.py` writes Figure 4). The table below g
 | Figure 2 (hierarchy gap), Table C2 (matched set) | `analysis/scripts/27_hierarchy_gap_modality_balanced.py` (uses `25_`, `26_`) |
 | Figure 3 (single-variant benchmark) | `analysis/scripts/13_kircher_significant_only.py` (Kircher per-element table), `17_fixed_tracksets_significant_only.py`, `21_add_linear_probing_significant.py` |
 | Figure 4, Table F1 (personal genomes) | `personal_genomes/scripts/pilot/build_figure6_personal_genome.py` (Table F1 re-checked by `appendix/t4_personal_genomes/01_initial_qc/`) |
-| Table A2 (datasets) | `analysis/scripts/00_build_common_sets.py` |
-| Table A3 (full results) | `analysis/scripts/36_table_a2.py`; from the release: `tests/test_reproduce_paper.py` |
-| Table A4 (additional metrics) | `appendix/t3_labels_alt_metrics/scripts/06_extra_metrics.py` |
+| Table A1 (datasets) | `analysis/scripts/00_build_common_sets.py` |
+| Table A2 (full results) | `analysis/scripts/36_table_a2.py`; from the release: `tests/test_reproduce_paper.py` |
+| Table A3 (additional metrics) | `appendix/t3_labels_alt_metrics/scripts/06_extra_metrics.py` |
 | Table B1 (AlphaGenome input length) | `appendix/context_length_sweep/` |
 | Table C1 (gLM layer sweep) | `linear_probing/scripts/run_layer_sweep.py`, `plot_layer_sweep.py` |
-| Table C3 (pair-supervised probes) | `appendix/pair_supervised_probes/` (to be added in a forthcoming update) |
+| Table C3 (pair-supervised probes) | `appendix/pair_supervised_probes/run_pair_supervised_probe.py` |
 | Figure D1 (variant prioritization) | `analysis/scripts/24_abell_style_variant_prioritization.py` |
 | Figure E1 (interaction scatter) | `analysis/scripts/22_combined_pairwise_scatter.py` |
 | Figure E2 (PR/ROC) | `analysis/scripts/23_combined_epistasis_pr.py`, `compose_epistasis_grid.py` |

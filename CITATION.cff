@@ -2,6 +2,15 @@ cff-version: 1.2.0
 message: "If you use this benchmark, please cite the accompanying paper and the original data sources (see data/README.md)."
 title: "Beyond Single Variants: A Benchmark for Regulatory Epistasis in Genomic Sequence Models"
 authors:
-  - name: "Anonymous authors"
-version: 1.0.0
+  - family-names: "Feng"
+    given-names: "Junxi"
+    affiliation: "University of California, San Diego"
+  - family-names: "Yang"
+    given-names: "Siying"
+    affiliation: "Harvard University"
+  - family-names: "Han"
+    given-names: "Wenkai"
+    affiliation: "Broad Institute"
+repository-code: "https://github.com/VeriGenomics/Beyond-Single-Variants"
+version: 1.0.1
 license: MIT

@@ -1,4 +1,4 @@
-"""Every Table 1 / Table A3 cell (T1-T3, all models, both readouts, 1/distance) must be
+"""Every Table 1 / Table A2 cell (T1-T3, all models, both readouts, 1/distance) must be
 reproduced from the released task tables and baseline predictions.
 
 Run with `pytest tests/` or `python tests/test_reproduce_paper.py`. Siraj T1 rows need the
@@ -22,7 +22,7 @@ TOL = 1e-6  # observed max |diff| 1.7e-7 (near-tied scores; floating-point summa
 
 
 def compare() -> pd.DataFrame:
-    expected = pd.read_csv(ROOT / "results" / "paper_table_a3.tsv", sep="\t")
+    expected = pd.read_csv(ROOT / "results" / "paper_table_a2.tsv", sep="\t")
     have_siraj_t1 = (D.predictions_dir() / "siraj_single_variant.tsv.gz").exists()
     if not D.abell_available():  # Abell values are rebuilt locally by scripts/rebuild_abell.py
         expected = expected[expected.dataset != "abell"]
