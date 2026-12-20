@@ -36,9 +36,11 @@ v1.0.3) and `../../linear_probing/scripts/run_linear_probe.py`:
   - **Siraj:** evaluated on the 143 T2 pairs (128 loci). For gLMs (NT, Evo 2), both the cell-type-specific
     probe evaluation (`t2_143`) and the 5-cell macro-averaged probe evaluation (`t2_143_macro5`, matching
     `../../linear_probing/scripts/run_pair_transfer.py` and `predictions/siraj_pairs.tsv.gz`) are reported.
-  - **Abell:** evaluated on both the probing benchmark's QC-passed SNV–SNV pairs (`probing_qc`:
-    1,752 pairs / 304 loci for Enformer & Borzoi; 1,753 / 305 for AlphaGenome; 1,762 / 306 for NT &
-    Evo 2; matching Table C3) and the 1,673 common-set pairs (`common_1673`: 297 loci, matching Table A2).
+  - **Abell:** evaluated on the uniform 5-model probing-QC intersection (`intersection_5model_1752`:
+    1,752 pairs / 304 loci, matching Table C3; computed by `verify_recovered_probes.py`), on each
+    model's full QC-passed SNV–SNV pair set (`probing_qc`: 1,752 pairs / 304 loci for Enformer &
+    Borzoi; 1,753 / 305 for AlphaGenome; 1,762 / 306 for NT & Evo 2), and on the 1,673 common-set
+    pairs (`common_1673`: 297 loci, matching Table A2).
 
 ## Files
 
@@ -115,7 +117,7 @@ Against the released `predictions/{siraj,abell}_pairs.tsv.gz`, the `0%` single-o
 
 Every re-executed model confirms Appendix C.3:
 - **Siraj (`joint`, 143 T2 pairs / 128 loci):**
-  - Enformer: `0.426 → 0.436` (`Δρ = +0.010 [-0.010, +0.030]`)
+  - Enformer: `0.426 → 0.435` (`Δρ = +0.010 [-0.010, +0.030]`)
   - Borzoi: `0.465 → 0.463` (`Δρ = -0.002 [-0.013, +0.009]`)
   - AlphaGenome: `0.395 → 0.388` (`Δρ = -0.007 [-0.020, +0.005]`)
   - NT (`layer_15`): `macro5` `0.160 → 0.156` (`Δρ = -0.005 [-0.017, +0.008]`); cell-specific
@@ -132,7 +134,10 @@ Every re-executed model confirms Appendix C.3:
   The +1 extra AlphaGenome pair (`chr13:114298467/114298468`, 66 kb from the chr13 q-telomere) and
   +10 extra NT/Evo 2 pairs (`chr13` q-end and `chr16` p-start) fall outside Enformer's (196 kb) and
   Borzoi's (524 kb) chromosome-boundary windows. Restricting all five models to the exact uniform
-  **1,752-pair / 304-locus intersection** gives identical null results (`Enformer -0.058 → -0.060`,
+  **1,752-pair / 304-locus intersection** (`results/abell_intersection_1752_summary.tsv`, matching
+  Table C3; confirmed by the released gLM pair predictions in
+  `../../linear_probing/results/pair_transfer/`, which give `NT +0.0188 → 0.019` and
+  `Evo 2 +0.0198 → 0.020` on this exact 1,752-pair set) gives identical null results (`Enformer -0.058 → -0.060`,
   `Borzoi -0.014 → -0.021`, `AlphaGenome +0.002 → +0.001` [`Δρ = -0.002 [-0.010, +0.007]`],
   `NT +0.019 → +0.015` [`Δρ = -0.004 [-0.013, +0.006]`], `Evo 2 +0.029 → +0.028`
   [`Δρ = -0.001 [-0.010, +0.008]`]), as does restricting to the 1,673 common-set pairs
